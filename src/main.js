@@ -1,6 +1,6 @@
 import './styles.css'
 import { resolverRuta } from './router.js';
-import { crearIncidencia, validarIncidencia, actualizarIncidencia } from './services/incidenciasService.js';
+import { crearIncidencia, validarIncidencia, actualizarIncidencia, eliminarIncidencia } from './services/incidenciasService.js';
 import { Formulario } from './components/Formulario.js';
 import { Detalle } from './components/Detalle.js';
 
@@ -38,4 +38,18 @@ app.addEventListener('submit', (e) => {
 
     location.hash = `/incidencias/${encodeURIComponent(guardada.id)}`;
 
+});
+
+app.addEventListener('click', (e) => {
+    const boton = e.target.closest('[data-action="eliminar"]');
+    
+    if(!boton) return;
+
+    const confirmado = confirm("¿Quieres eliminar la incidencia?");
+
+    if(!confirmado) return;
+
+    eliminarIncidencia(boton.dataset.id);
+
+    render();
 });

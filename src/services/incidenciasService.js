@@ -75,3 +75,13 @@ export function actualizarIncidencia(id, datos) {
 
     return structuredClone(actualizada);
 }
+
+export function eliminarIncidencia(id) {
+    const indice = incidencias.findIndex(i => i.id === id);
+
+    if(indice === -1) return false;
+
+    incidencias.splice(indice, 1);
+
+    return true;
+}
