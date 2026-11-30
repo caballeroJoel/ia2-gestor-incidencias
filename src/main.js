@@ -1,6 +1,6 @@
 import './styles.css'
 import { resolverRuta } from './router.js';
-import { crearIncidencia, validarIncidencia, actualizarIncidencia, eliminarIncidencia } from './services/incidenciasService.js';
+import { obtenerErrorAlmacenamiento, crearIncidencia, validarIncidencia, actualizarIncidencia, eliminarIncidencia } from './services/incidenciasService.js';
 import { Formulario } from './components/Formulario.js';
 import { Detalle } from './components/Detalle.js';
 
@@ -12,7 +12,8 @@ function render() {
         location.hash = '/incidencias';
         return;
     }
-    app.innerHTML = resolverRuta(location.hash, filtroEstado);
+    const error = obtenerErrorAlmacenamiento() === null ? '' : `<p role="alert">${obtenerErrorAlmacenamiento()}</p>`;
+    app.innerHTML = error + resolverRuta(location.hash, filtroEstado);
 }
 
 window.addEventListener('hashchange', render);

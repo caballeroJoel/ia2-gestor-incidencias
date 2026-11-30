@@ -1,4 +1,6 @@
 const CLAVE = 'ia2-incidencias';
+let errorAlmacenamiento = null;
+let lecturaFallida = false;
 
 const EJEMPLO = [
     {
@@ -13,15 +15,39 @@ const EJEMPLO = [
 ]
 
 function cargar() {
-    const guardado = localStorage.getItem(CLAVE);
-    
-    return !guardado ? structuredClone(EJEMPLO) : JSON.parse(guardado);
+
+    try {
+        const guardado = localStorage.getItem(CLAVE);
+
+        if (!guardado) return structuredClone(EJEMPLO);
+
+        const datos = JSON.parse(guardado);
+
+        if (!Array.isArray(datos)) throw new Error("Formato no válido");
+
+        return datos;
+
+    } catch {
+        lecturaFallida = true;
+        errorAlmacenamiento = "No se han podido cargar los datos guardados, los cambios no se guardarán para prevenir la sobreescritura.";
+        return [];
+    }
 }
 
 const incidencias = cargar();
 
 function guardar() {
-    localStorage.setItem(CLAVE, JSON.stringify(incidencias));
+    if(lecturaFallida) return;
+
+    try {
+        localStorage.setItem(CLAVE, JSON.stringify(incidencias));
+    } catch {
+        errorAlmacenamiento = "No se han podido guardar los cambios";
+    }
+}
+
+export function obtenerErrorAlmacenamiento() {
+    return errorAlmacenamiento;
 }
 
 export function obtenerIncidencias() {
