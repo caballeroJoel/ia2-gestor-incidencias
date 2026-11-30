@@ -5,7 +5,7 @@ import { Formulario } from './components/Formulario.js';
 import { Detalle } from './components/Detalle.js';
 
 const app = document.querySelector("#app");
-let filtroEstado = '';
+let filtros = { estado: '', prioridad: '' };
 
 function render() {
     if(!location.hash) {
@@ -13,7 +13,7 @@ function render() {
         return;
     }
     const error = obtenerErrorAlmacenamiento() === null ? '' : `<p role="alert">${obtenerErrorAlmacenamiento()}</p>`;
-    app.innerHTML = error + resolverRuta(location.hash, filtroEstado);
+    app.innerHTML = error + resolverRuta(location.hash, filtros);
 }
 
 window.addEventListener('hashchange', render);
@@ -43,6 +43,12 @@ app.addEventListener('submit', (e) => {
 });
 
 app.addEventListener('click', (e) => {
+    if(e.target.closest('[data-action="limpiar"]')) {
+        filtros = { estado: '', prioridad: '' };
+        render();
+        return;
+    }
+
     const boton = e.target.closest('[data-action="eliminar"]');
     
     if(!boton) return;
@@ -61,7 +67,7 @@ app.addEventListener('change', (e) => {
 
     if(!select) return;
 
-    filtroEstado = e.target.value;
+    filtros[e.target.name] = e.target.value;
 
     render();
 });
