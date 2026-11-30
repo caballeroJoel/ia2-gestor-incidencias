@@ -1,4 +1,8 @@
-const incidencias = [
+const CLAVE = 'ia2-incidencias';
+let errorAlmacenamiento = null;
+let lecturaFallida = false;
+
+const EJEMPLO = [
     {
         id: "inc-1",
         titulo: "Reparación PC Carlos",
@@ -10,6 +14,41 @@ const incidencias = [
     }
 ]
 
+function cargar() {
+
+    try {
+        const guardado = localStorage.getItem(CLAVE);
+
+        if (!guardado) return structuredClone(EJEMPLO);
+
+        const datos = JSON.parse(guardado);
+
+        if (!Array.isArray(datos)) throw new Error("Formato no válido");
+
+        return datos;
+
+    } catch {
+        lecturaFallida = true;
+        errorAlmacenamiento = "No se han podido cargar los datos guardados, los cambios no se guardarán para prevenir la sobreescritura.";
+        return [];
+    }
+}
+
+const incidencias = cargar();
+
+function guardar() {
+    if(lecturaFallida) return;
+
+    try {
+        localStorage.setItem(CLAVE, JSON.stringify(incidencias));
+    } catch {
+        errorAlmacenamiento = "No se han podido guardar los cambios";
+    }
+}
+
+export function obtenerErrorAlmacenamiento() {
+    return errorAlmacenamiento;
+}
 
 export function obtenerIncidencias() {
     return structuredClone(incidencias);
@@ -23,7 +62,9 @@ export function obtenerIncidencia(id) {
 
 export function crearIncidencia(datos) {
     const nueva = {...datos, id: crypto.randomUUID(), fechaCreacion: new Date().toISOString()};
+    
     incidencias.push(nueva);
+    guardar();
 
     return structuredClone(nueva);
 }
@@ -72,6 +113,7 @@ export function actualizarIncidencia(id, datos) {
     };
 
     incidencias[indice] = actualizada;
+    guardar();
 
     return structuredClone(actualizada);
 }
@@ -82,6 +124,7 @@ export function eliminarIncidencia(id) {
     if(indice === -1) return false;
 
     incidencias.splice(indice, 1);
+    guardar();
 
     return true;
 }
