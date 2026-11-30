@@ -1,4 +1,6 @@
-const incidencias = [
+const CLAVE = 'ia2-incidencias';
+
+const EJEMPLO = [
     {
         id: "inc-1",
         titulo: "Reparación PC Carlos",
@@ -10,6 +12,17 @@ const incidencias = [
     }
 ]
 
+function cargar() {
+    const guardado = localStorage.getItem(CLAVE);
+    
+    return !guardado ? structuredClone(EJEMPLO) : JSON.parse(guardado);
+}
+
+const incidencias = cargar();
+
+function guardar() {
+    localStorage.setItem(CLAVE, JSON.stringify(incidencias));
+}
 
 export function obtenerIncidencias() {
     return structuredClone(incidencias);
@@ -23,7 +36,9 @@ export function obtenerIncidencia(id) {
 
 export function crearIncidencia(datos) {
     const nueva = {...datos, id: crypto.randomUUID(), fechaCreacion: new Date().toISOString()};
+    
     incidencias.push(nueva);
+    guardar();
 
     return structuredClone(nueva);
 }
@@ -72,6 +87,7 @@ export function actualizarIncidencia(id, datos) {
     };
 
     incidencias[indice] = actualizada;
+    guardar();
 
     return structuredClone(actualizada);
 }
@@ -82,6 +98,7 @@ export function eliminarIncidencia(id) {
     if(indice === -1) return false;
 
     incidencias.splice(indice, 1);
+    guardar();
 
     return true;
 }
