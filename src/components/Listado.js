@@ -1,9 +1,11 @@
 import { escaparHtml } from "../utils.js";
 
-export function Listado({ incidencias }) {
+export function Listado({ incidencias, filtro = '' }) {
     if(incidencias.length === 0) return "<p>No hay incidencias.</p>";
 
-    const inci = incidencias.map(
+    const filtradas = filtro === '' ? incidencias : incidencias.filter(inc => inc.estado === filtro);
+
+    const inci = filtradas.map(
         (inc) => `
             <tr>
                 <td><a href="#/incidencias/${encodeURIComponent(inc.id)}">${escaparHtml(inc.titulo)}</a></td>
@@ -18,7 +20,9 @@ export function Listado({ incidencias }) {
         `
     ).join('');
 
-    return `
+    const contenido = filtradas.length === 0 ? `
+        <p>No hay incidencias con el estado "${escaparHtml(filtro)}".</p>
+    ` : `
         <table>
             <thead>
                 <tr>
@@ -33,5 +37,17 @@ export function Listado({ incidencias }) {
                 ${inci}
             </tbody>
         </table>
+    `;
+
+    return `
+        <label for="filtro-estado">Filtrar por estado:</label>
+        <select id="filtro-estado" data-action="filtrar">
+            <option value="" ${filtro === '' ? 'selected' : ''}>Todos</option>
+            <option value="abierto" ${filtro === 'abierto' ? 'selected' : ''}>Abierto</option>
+            <option value="en proceso" ${filtro === 'en proceso' ? 'selected' : ''}>En proceso</option>
+            <option value="cerrado" ${filtro === 'cerrado' ? 'selected' : ''}>Cerrado</option>
+        </select>
+
+        ${contenido}
     `;
 }

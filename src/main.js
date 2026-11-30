@@ -5,13 +5,14 @@ import { Formulario } from './components/Formulario.js';
 import { Detalle } from './components/Detalle.js';
 
 const app = document.querySelector("#app");
+let filtroEstado = '';
 
 function render() {
     if(!location.hash) {
         location.hash = '/incidencias';
         return;
     }
-    app.innerHTML = resolverRuta(location.hash);
+    app.innerHTML = resolverRuta(location.hash, filtroEstado);
 }
 
 window.addEventListener('hashchange', render);
@@ -50,6 +51,16 @@ app.addEventListener('click', (e) => {
     if(!confirmado) return;
 
     eliminarIncidencia(boton.dataset.id);
+
+    render();
+});
+
+app.addEventListener('change', (e) => {
+    const select = e.target.matches('[data-action="filtrar"]');
+
+    if(!select) return;
+
+    filtroEstado = e.target.value;
 
     render();
 });
