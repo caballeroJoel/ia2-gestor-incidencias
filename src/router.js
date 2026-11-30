@@ -3,11 +3,11 @@ import { Detalle } from './components/Detalle.js';
 import { Formulario } from './components/Formulario.js';
 import { obtenerIncidencias, obtenerIncidencia } from './services/incidenciasService.js';
 
-export function resolverRuta(hash) {
+export function resolverRuta(hash, filtro) {
   const ruta = hash.slice(2).split('/');
 
   if (ruta.length === 1 && ruta[0] === 'incidencias') {
-    return Listado({ incidencias: obtenerIncidencias() });
+    return Listado({ incidencias: obtenerIncidencias(), filtro });
   }
   
   if (ruta.length === 2 && ruta[0] === 'incidencias' && ruta[1] === 'nueva') {

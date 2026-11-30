@@ -18,16 +18,16 @@ npm run preview   # sirve dist/ para comprobar el build
 ```
 index.html                          header y nav fijos, <main id="app"> donde se pintan las vistas
 src/
-├── main.js                         punto de entrada: escucha hashchange, pinta en #app la vista del router y gestiona el submit del formulario por delegación
-├── router.js                       resolverRuta(hash): decide qué vista devolver según el hash
+├── main.js                         punto de entrada: escucha hashchange, pinta en #app la vista del router, gestiona el submit del formulario por delegación, el click de eliminar y el cambio de filtro.
+├── router.js                       resolverRuta(hash, filtro): decide qué vista devolver según el hash
 ├── styles.css                      estilos
 ├── utils.js                        escaparHtml(): escapa texto de usuario antes de usar innerHTML
 ├── components/
-│   ├── Listado.js                  tabla de incidencias con enlace al detalle (devuelve un string HTML)
+│   ├── Listado.js                  tabla de incidencias con filtros y con enlace al detalle, eliminar y editar (devuelve un string HTML)
 │   ├── Detalle.js                  ficha de una incidencia o "no encontrada" (devuelve un string HTML)
 │   └── Formulario.js               formulario de creación y edición de incidencias (devuelve un string HTML)
 └── services/
-    └── incidenciasService.js       dueño de los datos; devuelve copias (lista o una por id); actualiza, crea y valida
+    └── incidenciasService.js       dueño de los datos; devuelve copias (lista o una por id); actualiza, crea, elimina y valida
 ```
 
 ## Modelo
@@ -54,7 +54,6 @@ Sin hash se redirige a `#/incidencias`. Cualquier otra ruta muestra "Vista no en
 ## Limitaciones conocidas
 
 - Los datos solo se quedan en memoria hasta que se actualiza la web temporalmente (se resuelve en E05)
-- Todavía no se pueden eliminar ni filtrar incidencias (se resuelve en E04)
 
 ## Idioma y nombres
 
@@ -100,12 +99,30 @@ El primer commit (`iniciar gestor de incidencias con vite`) no sigue el formato 
 - ✅ `npm run build` sin errores.
 - ✅ `npm run preview` funciona igual que `npm run dev`.
 
+### E04 · Eliminación y filtro por estado (v0.4.0)
+
+- ✅ "Eliminar" pide confirmación y, al aceptar, quita solo esa fila.
+- ✅ Al cancelar el diálogo, la incidencia sigue en el listado.
+- ✅ Después de navegar varias veces, el diálogo sale una sola vez.
+- ✅ El filtro muestra solo las incidencias del estado elegido.
+- ✅ El select se queda en la opción elegida.
+- ✅ "Todos" vuelve a mostrar todas las incidencias.
+- ✅ Un filtro sin resultados muestra "No hay incidencias con el estado cerrado".
+- ✅ Al editar una incidencia filtrada, el filtro se mantiene al volver al listado.
+- ✅ Eliminar con el filtro puesto no afecta a las de otros estados.
+- ✅ Al eliminar la última incidencia sale "No hay incidencias.", sin filtro.
+- ✅ El filtro y "Eliminar" se pueden usar solo con teclado.
+- ✅ Sin errores en la consola del navegador.
+- ✅ `npm run build` sin errores.
+- ✅ `npm run preview` funciona igual que `npm run dev`.
+
 ## Trazabilidad
 
 | Ejercicio | Sesiones | Rama | Commits | PR | Tag · merge | Comprobaciones |
 |---|---|---|---|---|---|---|
 | E01 | S2, S5, S6 | `ia2/e01-listado` | `ee36b91`, `91ebc3a` (fix), `b0d8d3d`, `f0f6a5c` | [#1](https://github.com/caballeroJoel/ia2-gestor-incidencias/pull/1) | `v0.1.0` · `59ac4cf` | 4/4 ✅ (ver E01) |
 | E02 | S3, S6 | `ia2/e02-vistas` | `17e3094`, `3bec60d`, `17e16e4`, `6f75ade`, `3bfce4b` | [#2](https://github.com/caballeroJoel/ia2-gestor-incidencias/pull/2) | `v0.2.0` · `fe7f578` | 8/8 ✅ (ver E02) |
-| E03 | S3, S4, S6 | `ia2/e03-formulario` | `b8f45a6`, `67ba9bb`, `docs (este commit)` | pendiente | pendiente | 15/15 ✅ (ver E03) |
+| E03 | S3, S4, S6 | `ia2/e03-formulario` | `b8f45a6`, `67ba9bb`, `5720e07` | [#3](https://github.com/caballeroJoel/ia2-gestor-incidencias/pull/3) | `v0.3.0` · `59b056d` | 15/15 ✅ (ver E03) |
+| E04 | S2, S3, S5 | `ia2/e04-filtro-eliminacion` | `71eb5da`, `720adea`, `docs (este commit)` | pendiente | pendiente | 14/14 ✅ (ver E04) |
 
-PR, tag y SHA de merge de E03 se completarán en el commit docs de E04.
+PR, tag y SHA de merge de E04 se completarán en el commit docs de E05.
