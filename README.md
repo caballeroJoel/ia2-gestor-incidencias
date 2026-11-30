@@ -4,6 +4,12 @@ SPA en JavaScript vanilla con Vite para gestionar incidencias: listado, detalle,
 
 Proyecto IA2 · M0612 · DAW2.
 
+## Despliegue
+
+Vercel: https://ia2-gestor-incidencias.vercel.app/
+Despliegue: main.js
+Versión: v1.0.0
+
 ## Instalación y scripts
 
 ```bash
@@ -18,7 +24,7 @@ npm run preview   # sirve dist/ para comprobar el build
 ```
 index.html                          header y nav fijos, <main id="app"> donde se pintan las vistas
 src/
-├── main.js                         punto de entrada: escucha hashchange, pinta en #app la vista del router, gestiona el submit del formulario por delegación, el click de eliminar y el cambio de filtro.
+├── main.js                         punto de entrada: escucha hashchange, pinta en #app la vista del router, gestiona el submit del formulario por delegación, el click de eliminar, el cambio de filtro y muestra el aviso de error de almacenamiento.
 ├── router.js                       resolverRuta(hash, filtro): decide qué vista devolver según el hash
 ├── styles.css                      estilos
 ├── utils.js                        escaparHtml(): escapa texto de usuario antes de usar innerHTML
@@ -27,7 +33,7 @@ src/
 │   ├── Detalle.js                  ficha de una incidencia o "no encontrada" (devuelve un string HTML)
 │   └── Formulario.js               formulario de creación y edición de incidencias (devuelve un string HTML)
 └── services/
-    └── incidenciasService.js       dueño de los datos; devuelve copias (lista o una por id); actualiza, crea, elimina y valida
+    └── incidenciasService.js       dueño de los datos; devuelve copias (lista o una por id); actualiza, crea, elimina y valida; guarda y lee de localStorage
 ```
 
 ## Modelo
@@ -51,9 +57,15 @@ src/
 
 Sin hash se redirige a `#/incidencias`. Cualquier otra ruta muestra "Vista no encontrada". El id se codifica con `encodeURIComponent` al crear el enlace y se descodifica en el router.
 
+## Persistencia
+
+Las incidencias se guardan en `localStorage`, con la clave `ia2-incidencias`, en formato JSON. Se guardan cada vez que se crea, se edita o se elimina una incidencia. Al arrancar la aplicación, si la clave no existe se cargan los datos de ejemplo. Si existe, se usan los datos guardados, aunque sea un array vacío. Si los datos guardados están corruptos (JSON roto o un valor que no es un array), se muestra un aviso, la lista empieza vacía y no se escribe nada en `localStorage`, para no sobrescribir los datos originales. Si falla el guardado, también se muestra un aviso y el cambio no se da por guardado.
+
 ## Limitaciones conocidas
 
-- Los datos solo se quedan en memoria hasta que se actualiza la web temporalmente (se resuelve en E05)
+- Los datos de guardan en cada nevegador
+- El filtro vuelve a todas al recargar la página
+- Si los datos estan corruptos hay que borrar la clave a mano
 
 ## Idioma y nombres
 
@@ -116,6 +128,23 @@ El primer commit (`iniciar gestor de incidencias con vite`) no sigue el formato 
 - ✅ `npm run build` sin errores.
 - ✅ `npm run preview` funciona igual que `npm run dev`.
 
+### E05 · Persistencia y versión final (v1.0.0)
+
+- ✅ Una incidencia creada sigue ahí al recargar.
+- ✅ Los cambios de una edición se mantienen al recargar, con el mismo id y fecha.
+- ✅ Una incidencia eliminada sigue eliminada al recargar.
+- ✅ Al eliminar todas y recargar sale "No hay incidencias.", sin `inc-1`.
+- ✅ Al borrar la clave y recargar vuelve `inc-1`.
+- ✅ Recargar en el detalle y en la edición muestra la incidencia correcta.
+- ✅ Atrás y adelante muestran las vistas y los datos correctos.
+- ✅ Con `{roto` en la clave sale un aviso y la lista vacía, sin errores en la consola.
+- ✅ Con `{roto`, crear una incidencia no sobrescribe el valor de Local Storage.
+- ✅ El CRUD completo se puede hacer solo con teclado.
+- ✅ Después de navegar mucho, el diálogo de eliminar sale una sola vez.
+- ✅ `npm run build` sin errores.
+- ✅ `npm run preview` funciona igual que `npm run dev`.
+- ✅ En Vercel la app funciona y los datos persisten al recargar.
+
 ## Trazabilidad
 
 | Ejercicio | Sesiones | Rama | Commits | PR | Tag · merge | Comprobaciones |
@@ -123,6 +152,5 @@ El primer commit (`iniciar gestor de incidencias con vite`) no sigue el formato 
 | E01 | S2, S5, S6 | `ia2/e01-listado` | `ee36b91`, `91ebc3a` (fix), `b0d8d3d`, `f0f6a5c` | [#1](https://github.com/caballeroJoel/ia2-gestor-incidencias/pull/1) | `v0.1.0` · `59ac4cf` | 4/4 ✅ (ver E01) |
 | E02 | S3, S6 | `ia2/e02-vistas` | `17e3094`, `3bec60d`, `17e16e4`, `6f75ade`, `3bfce4b` | [#2](https://github.com/caballeroJoel/ia2-gestor-incidencias/pull/2) | `v0.2.0` · `fe7f578` | 8/8 ✅ (ver E02) |
 | E03 | S3, S4, S6 | `ia2/e03-formulario` | `b8f45a6`, `67ba9bb`, `5720e07` | [#3](https://github.com/caballeroJoel/ia2-gestor-incidencias/pull/3) | `v0.3.0` · `59b056d` | 15/15 ✅ (ver E03) |
-| E04 | S2, S3, S5 | `ia2/e04-filtro-eliminacion` | `71eb5da`, `720adea`, `docs (este commit)` | pendiente | pendiente | 14/14 ✅ (ver E04) |
-
-PR, tag y SHA de merge de E04 se completarán en el commit docs de E05.
+| E04 | S2, S3, S5 | `ia2/e04-filtro-eliminacion` | `71eb5da`, `720adea`, `ce4f272` | [#4](https://github.com/caballeroJoel/ia2-gestor-incidencias/pull/4) | `v0.4.0` · `216e0c8` | 14/14 ✅ (ver E04) |
+| E05 | S5, S6 | `ia2/e05-persistencia` | `c318f24`, `a14c675`, `docs (este commit)` | pendiente | pendiente | 14/14 ✅ (ver E05) |
